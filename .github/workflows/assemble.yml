@@ -1,0 +1,24 @@
+name: assemble
+on:
+  push:
+    paths:
+      - 'parts/**'
+      - '.github/workflows/assemble.yml'
+permissions:
+  contents: write
+jobs:
+  join:
+    if: ${{ hashFiles('parts/p1.txt') != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: join parts into the bundle
+        run: printf '%s%s' "$(cat parts/p1.txt)" "$(cat parts/p2.txt)" > main-DEA3E6JO.js
+      - name: commit and clean up
+        run: |
+          rm -rf parts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "assemble main bundle"
+          git push
